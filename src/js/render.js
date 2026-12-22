@@ -44,12 +44,18 @@ export function renderServiceChecks(items) {
     .join('\n');
 }
 
+// Gezeichnete Motive für die Standardleistungen. Ein Foto aus dem Adminmenü ersetzt sie;
+// neue Leistungen ohne Motiv zeigen den Blitz.
+const SERVICE_ART = new Set(['elektroinstallationen', 'e-check', 'telefonanlagen', 'blitzschutz', 'sat-anlagen', 'netzwerk']);
+const serviceArt = (id) => (SERVICE_ART.has(id)
+  ? `<img src="/assets/img/leistungen/${id}.svg" alt="" width="600" height="400" loading="lazy">` : '');
+
 export function renderServiceDetails(items) {
   return items
     .map((s) => {
       const bullets = (s.bullets || []).filter(Boolean);
       return `<article class="service" id="${esc(s.id)}">
-  <div class="photo" data-image="leistung-${esc(s.id)}" data-alt="${esc(s.title)}"></div>
+  <div class="photo" data-image="leistung-${esc(s.id)}" data-alt="${esc(s.title)}">${serviceArt(s.id)}</div>
   <div class="service-body">
     <h2>${esc(s.title)}</h2>
     ${renderRich(s.text)}
