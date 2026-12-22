@@ -55,3 +55,14 @@ test('Sicherungen stehen beim Laden auf aus', () => {
   assert.match(html, /class="mod"/);
   assert.match(html, /aria-pressed="false"/);
 });
+
+import { existsSync } from 'node:fs';
+import { renderServiceDetails } from '../src/js/render.js';
+import { DEFAULT_SERVICES } from '../src/js/content.js';
+
+test('Jede Standardleistung hat ein vorhandenes Motiv, neue Leistungen keins', () => {
+  const srcs = [...renderServiceDetails(DEFAULT_SERVICES).matchAll(/src="\/assets\/([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(srcs.length, DEFAULT_SERVICES.length);
+  for (const f of srcs) assert.ok(existsSync(new URL(`../src/assets/${f}`, import.meta.url)), f);
+  assert.doesNotMatch(renderServiceDetails([{ id: 'neu', title: 'Neu', text: '' }]), /<img/);
+});
