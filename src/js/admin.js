@@ -358,7 +358,7 @@ async function newsPanel(panel) {
         h('div', {}, h('strong', {}, n.title), h('div', { class: 'muted small-text' }, formatDate(n.date))),
         h('div', { class: 'row-actions' }, edit, del));
     }));
-    if (snap.empty) list.append(h('p', { class: 'muted' }, 'Noch keine Meldungen. Die Startseite zeigt dann „Aktuell gibt es keine Neuigkeiten“.'));
+    if (snap.empty) list.append(h('p', { class: 'muted' }, 'Noch keine Meldungen.'));
   };
 
   save.addEventListener('click', () => run(save, 'Wird gespeichert …', async () => {
@@ -374,7 +374,7 @@ async function newsPanel(panel) {
   await load();
   panel.replaceChildren(
     h('h2', {}, 'Neuigkeiten'),
-    h('p', { class: 'hint' }, 'Die Startseite zeigt die fünf neuesten Meldungen.'),
+    h('p', { class: 'muted' }, 'Neuigkeiten werden zurzeit auf keiner Seite angezeigt. Du kannst sie hier trotzdem speichern.'),
     h('div', { class: 'card' }, formTitle,
       h('label', { class: 'field', for: 'news-title' }, 'Überschrift', title),
       h('label', { class: 'field', for: 'news-date' }, 'Datum', date),

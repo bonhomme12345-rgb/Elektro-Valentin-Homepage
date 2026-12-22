@@ -13,7 +13,7 @@ höchstens 2400 px verkleinert.
 
 | Adresse | Inhalt |
 | --- | --- |
-| `/` | Startseite mit Leistungen, Kontakt, Neuigkeiten und Öffnungszeiten |
+| `/` | Startseite mit Leistungen, Betrieb, Kontakt und Öffnungszeiten |
 | `/leistungen` | Alle Leistungen mit Foto, Text und Stichpunkten |
 | `/ueber-uns` | Über den Betrieb |
 | `/referenzen` | Projekte mit Foto |
