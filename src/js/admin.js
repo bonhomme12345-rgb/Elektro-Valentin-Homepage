@@ -375,7 +375,6 @@ async function newsPanel(panel) {
   panel.replaceChildren(
     h('h2', {}, 'Neuigkeiten'),
     h('p', { class: 'muted' }, 'Neuigkeiten werden zurzeit auf keiner Seite angezeigt. Du kannst sie hier trotzdem speichern.'),
-    h('p', { class: 'hint' }, 'Die Startseite zeigt die fünf neuesten Meldungen.'),
     h('div', { class: 'card' }, formTitle,
       h('label', { class: 'field', for: 'news-title' }, 'Überschrift', title),
       h('label', { class: 'field', for: 'news-date' }, 'Datum', date),
