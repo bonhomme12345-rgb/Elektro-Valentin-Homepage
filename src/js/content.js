@@ -145,7 +145,7 @@ export const DEFAULT_REFERENCES = [];
 
 // Feste Bildplätze, die nicht zu einer Leistung oder Referenz gehören.
 export const IMAGE_SLOTS = [
-  { key: 'start-hero', label: 'Startseite: großes Foto neben der Überschrift' },
+  { key: 'start-hero', label: 'Startseite: Foto im Abschnitt über den Betrieb (ohne Foto steht dort der gezeichnete Firmenwagen)' },
   { key: 'ueber-team', label: 'Über uns: Team- oder Porträtfoto' },
 ];
 

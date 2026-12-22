@@ -26,3 +26,26 @@ test('Datum und Wochentag', () => {
 test('Leere Neuigkeiten zeigen einen Hinweis', () => {
   assert.match(renderNews([]), /keine Neuigkeiten/);
 });
+
+import { parseTimes, hoursStatus, renderWeek, renderServiceBreakers } from '../src/js/render.js';
+import { DEFAULT_HOURS } from '../src/js/content.js';
+
+test('Öffnungszeiten werden als Uhrzeiten erkannt', () => {
+  assert.deepEqual(parseTimes('7:30 – 16:30'), [7.5, 16.5]);
+  assert.deepEqual(parseTimes('8 - 12 Uhr'), [8, 12]);
+  assert.equal(parseTimes('geschlossen'), null);
+});
+
+test('Status sagt, ob gerade geöffnet ist', () => {
+  assert.deepEqual(hoursStatus(DEFAULT_HOURS, new Date('2026-12-22T10:00:00')), { open: true, text: 'Jetzt geöffnet bis 16:30' });
+  assert.equal(hoursStatus(DEFAULT_HOURS, new Date('2026-12-22T06:00:00')).text, 'Geschlossen, wieder heute ab 7:30');
+  assert.equal(hoursStatus(DEFAULT_HOURS, new Date('2026-12-22T18:00:00')).text, 'Geschlossen, wieder morgen ab 7:30');
+  assert.equal(hoursStatus(DEFAULT_HOURS, new Date('2026-12-26T10:00:00')).text, 'Geschlossen, wieder am Montag ab 7:30');
+});
+
+test('Zeitbalken und Sicherungen schützen vor HTML aus dem Adminmenü', () => {
+  assert.match(renderWeek({ days: [{ day: '<b>', time: 'zu' }] }), /&lt;b&gt;/);
+  const html = renderServiceBreakers([{ id: 'x"y', title: '<i>T</i>', text: 'a' }]);
+  assert.doesNotMatch(html, /<i>/);
+  assert.match(html, /data-s="x&quot;y"/);
+});

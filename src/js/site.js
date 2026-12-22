@@ -4,6 +4,7 @@ import {
 import { initFirebase } from './firebase.js';
 import { textDefaults, multiKeys, DEFAULT_HOURS } from './content.js';
 import * as R from './render.js';
+import { setupHouse, refreshHouse } from './house.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -37,9 +38,33 @@ function applyTexts(texts) {
 
 function applyHours(hours) {
   fill('hours', R.renderHoursRows(hours));
+  fill('week', R.renderWeek(hours));
+  markToday(hours);
   $$('[data-render="hours-note"]').forEach((el) => { el.textContent = hours.note || ''; });
   const today = hours.days?.[R.todayIndex()];
   $$('[data-today-hours]').forEach((el) => { el.textContent = today ? today.time : ''; });
+}
+
+function markToday(hours) {
+  const now = new Date();
+  const wd = R.todayIndex(now);
+  const hr = now.getHours() + now.getMinutes() / 60;
+  $$('[data-render="week"]').forEach((week) => {
+    const row = week.children[wd];
+    if (!row) return;
+    row.classList.add('today');
+    if (hr >= R.WEEK_FROM && hr <= R.WEEK_TO) {
+      const line = document.createElement('div');
+      line.className = 'now';
+      line.style.left = `${((hr - R.WEEK_FROM) / (R.WEEK_TO - R.WEEK_FROM) * 100).toFixed(2)}%`;
+      row.querySelector('.track').append(line);
+    }
+  });
+  const status = R.hoursStatus(hours, now);
+  $$('[data-status]').forEach((el) => {
+    el.classList.toggle('open', status.open);
+    el.querySelector('.stxt').textContent = status.text || 'Öffnungszeiten';
+  });
 }
 
 async function loadImages(db) {
@@ -110,6 +135,8 @@ async function loadContent() {
   if (services?.items) {
     fill('service-checks', R.renderServiceChecks(services.items));
     fill('service-details', R.renderServiceDetails(services.items));
+    fill('service-breakers', R.renderServiceBreakers(services.items));
+    refreshHouse();
   }
   if (hours?.days) applyHours(hours);
   if (refs?.items) fill('references', R.renderReferences(refs.items));
@@ -122,6 +149,7 @@ async function loadContent() {
 }
 
 setupMenu();
+setupHouse();
 applyHours(DEFAULT_HOURS);
 setupContactForm();
 loadContent();

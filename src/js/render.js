@@ -98,3 +98,56 @@ export function renderNews(items) {
 </article>`)
     .join('\n');
 }
+
+// "7:30 – 16:30" → [7.5, 16.5]; alles andere (z. B. "geschlossen") → null.
+export function parseTimes(text) {
+  const m = /(\d{1,2})(?:[:.](\d{2}))?\s*(?:–|-|bis)\s*(\d{1,2})(?:[:.](\d{2}))?/.exec(String(text ?? ''));
+  if (!m) return null;
+  const a = +m[1] + (+m[2] || 0) / 60;
+  const b = +m[3] + (+m[4] || 0) / 60;
+  return b > a && b <= 24 ? [a, b] : null;
+}
+
+const fmtHour = (h) => `${Math.floor(h)}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
+
+// Satz für die Statusanzeige: "Jetzt geöffnet bis 16:30" oder "Geschlossen, wieder morgen ab 7:30".
+export function hoursStatus(hours, date = new Date()) {
+  const days = hours.days || [];
+  if (days.length !== 7) return { open: false, text: '' };
+  const wd = todayIndex(date);
+  const now = date.getHours() + date.getMinutes() / 60;
+  const today = parseTimes(days[wd].time);
+  if (today && now >= today[0] && now < today[1]) return { open: true, text: `Jetzt geöffnet bis ${fmtHour(today[1])}` };
+  if (today && now < today[0]) return { open: false, text: `Geschlossen, wieder heute ab ${fmtHour(today[0])}` };
+  for (let k = 1; k <= 7; k++) {
+    const t = parseTimes(days[(wd + k) % 7].time);
+    if (t) {
+      const when = k === 1 ? 'morgen' : `am ${days[(wd + k) % 7].day}`;
+      return { open: false, text: `Geschlossen, wieder ${when} ab ${fmtHour(t[0])}` };
+    }
+  }
+  return { open: false, text: 'Geschlossen' };
+}
+
+// Öffnungszeiten als Zeitbalken von 6 bis 20 Uhr.
+export const WEEK_FROM = 6;
+export const WEEK_TO = 20;
+export function renderWeek(hours) {
+  const span = WEEK_TO - WEEK_FROM;
+  const pct = (h) => `${(Math.min(Math.max(h - WEEK_FROM, 0), span) / span * 100).toFixed(2)}%`;
+  return (hours.days || []).map((d) => {
+    const t = parseTimes(d.time);
+    const bar = t ? `<div class="hb" style="left:${pct(t[0])};width:calc(${pct(t[1])} - ${pct(t[0])})"></div>` : '';
+    return `<div class="day"><span class="d" data-short="${esc(String(d.day).slice(0, 2))}">${esc(d.day)}</span><div class="track">${bar}</div><span class="t">${esc(d.time)}</span></div>`;
+  }).join('\n');
+}
+
+// Leistungen als Sicherungen im Verteiler. Der Hebel schaltet den passenden Teil im Haus auf der Startseite.
+const RATINGS = ['B16', 'B10', 'B6', 'B20', 'B10', 'B16', 'B13', 'B16'];
+export function renderServiceBreakers(items) {
+  return items.map((s, i) => `<article class="mod on" id="m-${esc(s.id)}">
+  <div class="top"><button class="lever" type="button" data-s="${esc(s.id)}" aria-pressed="true" aria-label="${esc(s.title)} ein- oder ausschalten"></button><span class="rate" aria-hidden="true">${RATINGS[i % RATINGS.length]}</span></div>
+  <h3><a href="/leistungen#${esc(s.id)}">${esc(s.title)}</a></h3>
+  ${renderRich(s.text)}
+</article>`).join('\n');
+}

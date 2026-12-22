@@ -23,7 +23,9 @@ const renderText = (key) => {
 const prerender = {
   'service-checks': () => R.renderServiceChecks(DEFAULT_SERVICES),
   'service-details': () => R.renderServiceDetails(DEFAULT_SERVICES),
+  'service-breakers': () => R.renderServiceBreakers(DEFAULT_SERVICES),
   hours: () => R.renderHoursRows(DEFAULT_HOURS),
+  week: () => R.renderWeek(DEFAULT_HOURS),
   'hours-note': () => R.esc(DEFAULT_HOURS.note),
   references: () => R.renderReferences(DEFAULT_REFERENCES),
   news: () => R.renderNews([]),
