@@ -49,3 +49,9 @@ test('Zeitbalken und Sicherungen schützen vor HTML aus dem Adminmenü', () => {
   assert.doesNotMatch(html, /<i>/);
   assert.match(html, /data-s="x&quot;y"/);
 });
+
+test('Sicherungen stehen beim Laden auf aus', () => {
+  const html = renderServiceBreakers([{ id: 'netzwerk', title: 'Netzwerk', text: '' }]);
+  assert.match(html, /class="mod"/);
+  assert.match(html, /aria-pressed="false"/);
+});

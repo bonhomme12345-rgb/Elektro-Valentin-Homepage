@@ -145,8 +145,8 @@ export function renderWeek(hours) {
 // Leistungen als Sicherungen im Verteiler. Der Hebel schaltet den passenden Teil im Haus auf der Startseite.
 const RATINGS = ['B16', 'B10', 'B6', 'B20', 'B10', 'B16', 'B13', 'B16'];
 export function renderServiceBreakers(items) {
-  return items.map((s, i) => `<article class="mod on" id="m-${esc(s.id)}">
-  <div class="top"><button class="lever" type="button" data-s="${esc(s.id)}" aria-pressed="true" aria-label="${esc(s.title)} ein- oder ausschalten"></button><span class="rate" aria-hidden="true">${RATINGS[i % RATINGS.length]}</span></div>
+  return items.map((s, i) => `<article class="mod" id="m-${esc(s.id)}">
+  <div class="top"><button class="lever" type="button" data-s="${esc(s.id)}" aria-pressed="false" aria-label="${esc(s.title)} ein- oder ausschalten"></button><span class="rate" aria-hidden="true">${RATINGS[i % RATINGS.length]}</span></div>
   <h3><a href="/leistungen#${esc(s.id)}">${esc(s.title)}</a></h3>
   ${renderRich(s.text)}
 </article>`).join('\n');

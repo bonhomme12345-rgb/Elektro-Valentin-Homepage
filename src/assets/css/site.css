@@ -122,9 +122,11 @@ footer.site .links { margin-left: auto; }
 .main.on-elektro .wire.el, .main.on-sat .wire.sat, .main.on-netz .wire.net, .main.on-telefon .wire.tel { stroke: var(--yellow); stroke-dasharray: 10 8; animation: flow .9s linear infinite; }
 @keyframes flow { to { stroke-dashoffset: -18; } }
 .tv { fill: #0b1440; transition: fill .4s; }
-.main.on-sat .tv { fill: #bfe0ff; }
+.main.on-sat .tv:not(.pc), .main.on-netz .pc { fill: #bfe0ff; }
 .arc { fill: none; stroke: #3a4c92; stroke-width: 4; stroke-linecap: round; transition: stroke .4s; }
-.main.on-netz .arc { stroke: var(--blue); }
+/* Im dunklen Zimmer gelb, bei eingeschaltetem Licht blau: sonst geht das WLAN-Zeichen unter */
+.main.on-netz .arc { stroke: var(--yellow); }
+.main.on-elektro.on-netz .arc { stroke: var(--blue); }
 .led { fill: #3a4c92; transition: fill .3s; }
 .main.on-netz .led.net, .main.on-telefon .led.tel, .main.on-elektro .led.el, .main.on-sat .led.sat { fill: #7CFFB2; }
 .rod { fill: none; stroke: #9aa6cf; stroke-width: 5; stroke-linejoin: round; transition: stroke .4s; }

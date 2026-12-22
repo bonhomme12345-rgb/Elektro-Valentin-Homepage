@@ -10,31 +10,44 @@ const PARTS = {
   netzwerk: 'netz',
 };
 
-const state = { main: false, on: {} };
-const isOn = (id) => state.on[id] !== false;
+// Am Anfang ist alles aus. Was hier steht, ist eingeschaltet; Sicherungen,
+// Schilder und Zeichnung zeigen immer denselben Stand.
+const active = new Set();
+
+const allIds = () => [...new Set([
+  ...Object.keys(PARTS),
+  ...[...document.querySelectorAll('.lever')].map((b) => b.dataset.s),
+])];
+const allOn = () => allIds().every((id) => active.has(id));
 
 function apply() {
   const house = document.getElementById('house');
   if (!house) return;
-  const lit = Object.keys(PARTS).filter(isOn).map((id) => `on-${PARTS[id]}`);
-  house.setAttribute('class', [state.main ? 'main' : '', ...lit].join(' ').trim());
-  const sw = document.getElementById('main-switch');
-  sw.setAttribute('aria-pressed', String(state.main));
-  document.getElementById('sw-label').textContent = state.main ? 'Licht aus' : 'Licht an';
+  const lit = Object.keys(PARTS).filter((id) => active.has(id)).map((id) => `on-${PARTS[id]}`);
+  house.setAttribute('class', lit.length ? ['main', ...lit].join(' ') : '');
+  const all = allOn();
+  document.getElementById('main-switch').setAttribute('aria-pressed', String(all));
+  document.getElementById('sw-label').textContent = all ? 'Licht aus' : 'Licht an';
   document.querySelectorAll('.lever').forEach((b) => {
-    const on = isOn(b.dataset.s);
+    const on = active.has(b.dataset.s);
     b.setAttribute('aria-pressed', String(on));
     b.closest('.mod')?.classList.toggle('on', on);
   });
-  document.querySelectorAll('.tag').forEach((t) => t.classList.toggle('lit', state.main && isOn(t.dataset.s)));
+  document.querySelectorAll('.tag').forEach((t) => t.classList.toggle('lit', active.has(t.dataset.s)));
 }
 
 function strike() {
-  if (!state.main || !isOn('blitzschutz')) return;
   const pic = document.getElementById('pic');
   pic.classList.remove('flash');
   void pic.offsetWidth; // Animation neu starten
   pic.classList.add('flash');
+}
+
+function set(id, on) {
+  if (on) active.add(id);
+  else active.delete(id);
+  apply();
+  if (on && id === 'blitzschutz') strike();
 }
 
 export function refreshHouse() { apply(); }
@@ -42,25 +55,26 @@ export function refreshHouse() { apply(); }
 export function setupHouse() {
   const sw = document.getElementById('main-switch');
   if (!sw) return;
-  sw.addEventListener('click', () => { state.main = !state.main; apply(); strike(); });
+  sw.addEventListener('click', () => {
+    if (allOn()) {
+      active.clear();
+      apply();
+    } else {
+      allIds().forEach((id) => active.add(id));
+      apply();
+      strike();
+    }
+  });
   document.addEventListener('click', (e) => {
     const lever = e.target.closest('.lever');
     if (lever) {
-      const id = lever.dataset.s;
-      state.on[id] = !isOn(id);
-      if (state.on[id]) state.main = true;
-      apply();
-      if (id === 'blitzschutz') strike();
+      set(lever.dataset.s, !active.has(lever.dataset.s));
       return;
     }
     const tag = e.target.closest('.tag');
     if (tag) {
-      const id = tag.dataset.s;
-      state.on[id] = true;
-      state.main = true;
-      apply();
-      if (id === 'blitzschutz') strike();
-      document.getElementById(`m-${id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      set(tag.dataset.s, true);
+      document.getElementById(`m-${tag.dataset.s}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
   });
   apply();
