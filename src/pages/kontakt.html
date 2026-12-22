@@ -3,14 +3,15 @@
 </head>
 <body>
 <!-- @header -->
-<main class="wrap" id="inhalt">
-<section class="page">
-  <div class="intro">
-    <div class="eyebrow">Kontakt</div>
+<main id="inhalt">
+<section class="band pagehead">
+  <div class="in">
     <h1 data-text="kontaktseite.titel"></h1>
     <div class="lead" data-text="kontaktseite.text"></div>
   </div>
-  <div class="grid2">
+</section>
+<section class="band">
+  <div class="in split">
     <div class="contact-info">
       <dl class="contact-list">
         <div><dt>Adresse</dt><dd><span data-text="kontakt.strasse"></span><br><span data-text="kontakt.ort"></span></dd></div>
@@ -20,9 +21,6 @@
         <div data-hide-empty="kontakt.email"><dt>E-Mail</dt><dd><a data-mail="kontakt.email" data-text="kontakt.email"></a></dd></div>
       </dl>
       <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Burgstra%C3%9Fe+22+35435+Wettenberg" target="_blank" rel="noopener">Route in Google Maps öffnen</a>
-      <h2 class="section-title">Öffnungszeiten</h2>
-      <table class="hours"><tbody data-render="hours"></tbody></table>
-      <p class="muted small-text" data-render="hours-note"></p>
     </div>
     <form class="contact" id="contact-form">
       <label for="c-name">Name<input id="c-name" name="name" autocomplete="name" maxlength="100" required></label>
@@ -33,6 +31,19 @@
       <button class="btn primary" type="submit">Anfrage senden</button>
       <p class="form-msg" id="form-msg" role="status" hidden></p>
     </form>
+  </div>
+</section>
+<section class="band reach" id="oeffnungszeiten">
+  <div class="in">
+    <div>
+      <h2>Öffnungszeiten</h2>
+      <p class="note-light" data-render="hours-note"></p>
+      <span class="status" data-status><span class="dot"></span><span class="stxt">Öffnungszeiten</span></span>
+    </div>
+    <div>
+      <div class="week" data-render="week"></div>
+      <div class="scale" aria-hidden="true"><span></span><div><span>6 Uhr</span><span>13</span><span>20 Uhr</span></div><span></span></div>
+    </div>
   </div>
 </section>
 </main>
